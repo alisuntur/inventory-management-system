@@ -296,3 +296,6 @@ Projem/
 ---
 
 © 2026 Anka. Tüm Hakları Saklıdır.
+
+## Authentication (security branch)
+This revision introduces a single configured operator account with server-side opaque expiring sessions. It does not yet implement multi-user RBAC. Before starting the API, configure INVENTORY_AUTH_EMAIL and INVENTORY_AUTH_HASH (format saltHex:derivedKeyHex, using Node scryptSync with a 32-byte random salt and 64-byte output), DB_PASSWORD, and optionally DB_HOST, DB_PORT, DB_USER, DB_NAME. Generate the password hash locally and keep it outside source control. Set DB_SYNC=1 only when initializing a disposable development database; production migrations remain to be implemented. The existing UI now submits credentials to the API instead of logging passwords. Sessions expire after 30 minutes and are revoked at logout or server restart. All other API routes require a valid bearer session. Keep deployment behind HTTPS; browser sessionStorage remains vulnerable to XSS, and in-memory sessions and rate limits are single-instance only. No build or tests were run; verify login, logout, unauthorized requests, expiry and existing workflows before merge.
