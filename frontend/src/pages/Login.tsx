@@ -1,19 +1,31 @@
 import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { cn } from '../lib/utils';
+import api from '../services/api';
 // import bgImage from '../assets/login_bg.png'; // Will use generated image path
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const navigate = useNavigate();
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
 
-    const handleLogin = (e: React.FormEvent) => {
+    const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: Implement actual login logic
-        console.log('Login attempt', { email, password });
-        navigate('/dashboard');
+        if (busy) return;
+        setBusy(true);
+        setError('');
+        try {
+            const response = await api.post('/auth/login', { email, password });
+            sessionStorage.setItem('inventory_session', response.data.token);
+            setPassword('');
+            navigate('/dashboard', { replace: true });
+        } catch {
+            setError('Giriş başarısız. Bilgilerinizi kontrol edin veya daha sonra tekrar deneyin.');
+        } finally {
+            setBusy(false);
+        }
     };
 
     return (
@@ -88,27 +100,9 @@ export default function Login() {
                             </div>
                         </div>
 
-                        <div className="flex items-center justify-between">
-                            <div className="flex items-center">
-                                <input
-                                    id="remember-me"
-                                    name="remember-me"
-                                    type="checkbox"
-                                    className="h-4 w-4 rounded border-gray-600 bg-surface/50 text-primary focus:ring-primary"
-                                />
-                                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-300">
-                                    Beni Hatırla
-                                </label>
-                            </div>
-
-                            <div className="text-sm">
-                                <a href="#" className="font-medium text-primary hover:text-primary-hover">
-                                    Şifremi unuttum?
-                                </a>
-                            </div>
-                        </div>
-
+                        {error && <p role="alert" className="text-red-400">{error}</p>}
                         <button
+                            disabled={busy}
                             type="submit"
                             className="group relative flex w-full justify-center rounded-lg bg-primary py-3 px-4 text-sm font-semibold text-white hover:bg-primary-hover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-gray-900 transition-all active:scale-[0.98]"
                         >
