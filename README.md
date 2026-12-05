@@ -1,4 +1,64 @@
-# 🏠 Halı Sarayı — Premium Halı Bayi Yönetim Sistemi
+# Halı Sarayı — Inventory & Retail Management System
+
+**Enterprise software prototype | NestJS · React · TypeScript · PostgreSQL**
+
+[English overview](#english-overview) · [Türkçe](#türkçe-dokümantasyon)
+
+## English overview
+
+A retail management prototype for carpet dealers, bringing inventory, sales, procurement, customers, suppliers, finance and reporting into one application. It demonstrates how operational workflows can be represented in a relational database and exposed through a modular REST API.
+
+| Module | Business purpose |
+|---|---|
+| Inventory | Track product stock and availability |
+| Sales | Record orders, items and order status |
+| Procurement | Track supplier orders and delivery status |
+| Customers and suppliers | Manage business relationships and balances |
+| Finance | Track collections, payments and receivables |
+| Dashboard | Visualize business indicators and sales trends |
+
+### Architecture and data integrity
+
+```mermaid
+flowchart LR
+    A[React client] --> B[NestJS REST API]
+    B --> C[Business modules and services]
+    C --> D[TypeORM]
+    D --> E[(PostgreSQL)]
+    C --> F[Dashboard and finance queries]
+```
+
+The sales service uses a database transaction to check stock, update product quantities, persist the sale and update the customer balance. On an exception it rolls back the transaction. Sale items also preserve product names and prices at the time of sale. Concurrent updates and monetary precision still require further validation.
+
+### Quick start
+
+Use Node.js 22.12+ or a compatible newer LTS release. The backend is configured for a local PostgreSQL instance at port 5433, database `stitch_db`. Configure an isolated development database to match the settings in `backend/src/app.module.ts`.
+
+```bash
+git clone https://github.com/alisuntur/inventory-management-system.git
+cd inventory-management-system
+cd backend
+npm ci
+npm run start:dev
+```
+
+In a separate terminal, from the repository root:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The API uses http://localhost:3000. The existing Windows launcher references Docker Compose, but the Compose configuration was not found at the documented repository-root path during this revision. The launcher requires that configuration to be restored before use.
+
+### Verification and limitations
+
+**Local demo only:** authentication and authorization are not implemented according to the current project documentation. Do not expose this prototype publicly or store real customer or financial data in it. Database settings are hardcoded and TypeORM schema synchronization is enabled for development. Docker setup, application builds and test results were not independently verified in this documentation revision.
+
+Planned improvements: JWT and role-based access, environment-based configuration, controlled migrations, concurrent stock-update safety, decimal-safe financial calculations, validated order transitions, and automated tests/CI.
+
+## Türkçe dokümantasyon
 
 > **Halı Sarayı**, halı bayileri için geliştirilmiş tam entegre bir yönetim sistemidir.  
 > Satış takibi, stok yönetimi, müşteri ve tedarikçi ilişkileri ile finans modüllerini tek bir platformda birleştirir.
@@ -53,12 +113,12 @@
 ### Frontend
 | Teknoloji | Versiyon | Açıklama |
 |---|---|---|
-| React | 18+ | UI kütüphanesi |
-| Vite | 5+ | Build ve geliştirme sunucusu |
+| React | 19 | UI kütüphanesi |
+| Vite | 7 | Build ve geliştirme sunucusu |
 | TypeScript | 5+ | Tip güvenliği |
 | Tailwind CSS | v4 | Stillendirme |
 | TanStack Query | 5+ | Sunucu durum yönetimi |
-| Recharts | 2+ | Grafik ve görselleştirme |
+| Recharts | 3 | Grafik ve görselleştirme |
 | Framer Motion | — | Animasyonlar |
 | Lucide React | — | İkon seti |
 | Axios | — | HTTP istemcisi |
@@ -66,7 +126,7 @@
 ### Backend
 | Teknoloji | Versiyon | Açıklama |
 |---|---|---|
-| NestJS | 10+ | Node.js framework |
+| NestJS | 11 | Node.js framework |
 | TypeORM | — | ORM (Veritabanı yönetimi) |
 | PostgreSQL | 15 | İlişkisel veritabanı |
 | Docker | — | Konteyner ortamı |
@@ -77,12 +137,12 @@
 
 Projeyi çalıştırmadan önce aşağıdakilerin kurulu olduğundan emin olun:
 
-- [Node.js](https://nodejs.org/) — v18 veya üzeri
+- [Node.js](https://nodejs.org/) — 22.12+ veya uyumlu daha yeni LTS
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) — PostgreSQL için
 - npm — Node.js ile birlikte gelir
 
 > ⚠️ Bilgisayarınızda yerel PostgreSQL kuruluysa **5432 portu meşgul** olabilir.  
-> Bu projede PostgreSQL Docker üzerinde **5433 portunda** çalışır, çakışma olmaz.
+> Bu projede PostgreSQL Docker üzerinde **5433 portunda** çalışır, 5433 portunun da boş olduğundan emin olun.
 
 ---
 
@@ -90,24 +150,26 @@ Projeyi çalıştırmadan önce aşağıdakilerin kurulu olduğundan emin olun:
 
 ### 1. Repoyu klonlayın
 ```bash
-git clone <repo-url>
-cd Projem
+git clone https://github.com/alisuntur/inventory-management-system.git
+cd inventory-management-system
 ```
 
 ### 2. Bağımlılıkları yükleyin
 ```bash
 # Frontend
 cd frontend
-npm install
+npm ci
 
 # Backend
 cd ../backend
-npm install
+npm ci
 ```
 
 ---
 
 ## ▶️ Çalıştırma
+
+> Kurulum notu: Belgelenen kök dizindeki Docker Compose dosyasına bu incelemede erişilemedi. Docker komutları ve Windows başlatıcısı ilgili yapılandırma geri eklenene kadar doğrulanmış bir kurulum yolu değildir. Alternatif olarak backend ayarlarıyla uyumlu yerel PostgreSQL kullanın.
 
 ### Kolay Yol — `start.bat` (Önerilen)
 
@@ -151,7 +213,7 @@ npm run dev
 |---|---|---|
 | 🖥️ **Frontend** | http://localhost:5173 | Kullanıcı arayüzü |
 | ⚙️ **Backend API** | http://localhost:3000 | REST API |
-| 🐘 **PostgreSQL** | localhost:**5433** | Veritabanı |
+| 🐘 **PostgreSQL** | localhost:**5433** (backend yapılandırması) | Veritabanı |
 | 🗄️ **PgAdmin** | http://localhost:5050 | DB yönetim paneli |
 
 > **PgAdmin Giriş:** `admin@stitch.com` / `admin`
@@ -201,7 +263,7 @@ Projem/
 │       ├── finance/        # Finans modülü
 │       └── seed-demo.ts    # Demo veri script'i
 │
-├── docker-compose.yml      # PostgreSQL + Redis + PgAdmin
+├── docker-compose.yml      # Belgelenen kurulum dosyası; bu incelemede bulunamadı
 ├── start.bat               # Tek tıkla başlatma scripti
 └── README.md
 ```
@@ -223,6 +285,10 @@ Projem/
 ---
 
 ## 📝 Notlar
+
+- Mevcut sürüm yalnızca izole yerel demo ortamında kullanılmalıdır; gerçek müşteri veya finans verileriyle kullanılmamalıdır.
+- Satış işlemlerinde transaction ve rollback mevcuttur; eşzamanlı stok ve bakiye güncellemeleri ayrıca güvence altına alınmalıdır.
+- Backend ve frontend için build komutları, backend için Jest test komutları tanımlıdır. Bu dokümantasyon değişikliğinde çalıştırılmamıştır.
 
 - Veritabanı tabloları backend başladığında **TypeORM `synchronize: true`** sayesinde otomatik oluşturulur.
 - Uygulama şu an kimlik doğrulama gerektirmez (JWT entegrasyonu planlanmaktadır).
