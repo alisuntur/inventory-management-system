@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import api from '../services/api';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import {
     LayoutDashboard,
-    ShoppingCart,
     Package,
     Users,
     Menu,
@@ -29,8 +29,11 @@ export default function DashboardLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const navigate = useNavigate();
 
-    const handleLogout = () => {
-        navigate('/login');
+    const handleLogout = async () => {
+        try { await api.post('/auth/logout'); } finally {
+            sessionStorage.removeItem('inventory_session');
+            navigate('/login', { replace: true });
+        }
     }
 
     return (
