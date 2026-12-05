@@ -10,6 +10,10 @@ import Finance from './pages/Finance';
 import DashboardLayout from './layouts/DashboardLayout';
 import { ToastProvider } from './components/ui/Toast';
 
+function ProtectedLayout() {
+  return sessionStorage.getItem('inventory_session') ? <DashboardLayout /> : <Navigate to="/login" replace />;
+}
+
 function App() {
   return (
     <ToastProvider>
@@ -19,7 +23,7 @@ function App() {
             <Route path="/login" element={<Login />} />
 
             {/* Protected Routes */}
-            <Route element={<DashboardLayout />}>
+            <Route element={<ProtectedLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/sales" element={<Sales />} />
               <Route path="/purchases" element={<Purchases />} />

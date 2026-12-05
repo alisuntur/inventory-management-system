@@ -2,3 +2,6 @@
 /extract_pdf.py
 /Proje özet.pdf
 /project_summary.txt
+.env
+.env.*
+!.env.example

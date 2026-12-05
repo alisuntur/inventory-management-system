@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
+import { AuthController, AuthService, SessionGuard } from './auth';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -14,13 +16,13 @@ import { FinanceModule } from './finance/finance.module';
   imports: [
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: '127.0.0.1',
-      port: 5433,
-      username: 'postgres',
-      password: 'postgres', // User specified password
-      database: 'stitch_db',
+      host: process.env.DB_HOST ?? '127.0.0.1',
+      port: Number(process.env.DB_PORT ?? 5433),
+      username: process.env.DB_USER ?? 'postgres',
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME ?? 'stitch_db',
       entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: true, // Auto-create tables as requested
+      synchronize: process.env.DB_SYNC === '1',
     }),
     CustomersModule,
     ProductsModule,
@@ -30,7 +32,7 @@ import { FinanceModule } from './finance/finance.module';
     DashboardModule,
     FinanceModule
   ],
-  controllers: [AppController],
-  providers: [AppService],
+  controllers: [AppController, AuthController],
+  providers: [AppService, AuthService, { provide: APP_GUARD, useClass: SessionGuard }],
 })
 export class AppModule { }
